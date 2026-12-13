@@ -67,7 +67,10 @@ export function Footer() {
         </div>
       </div>
 
-      <div className={styles.bar}>
+      {/* id, not just a class: the floating WhatsApp widget (mounted elsewhere, with no
+          knowledge of this component) looks this row up by id to step aside before it
+          covers the copyright/links row. */}
+      <div id="footer-bar" className={styles.bar}>
         <span>© {new Date().getFullYear()} {CHURCH_FORMAL_NAME}</span>
         <span className={styles.barLinks}>
           {NAV_MORE.map((l) => (

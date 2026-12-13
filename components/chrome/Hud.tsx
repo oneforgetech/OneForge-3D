@@ -5,22 +5,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useMounted } from '@/lib/useMounted';
-import { NAV_GROUPS, NAV_MORE, type NavGroup } from '@/lib/nav';
+import { NAV_GROUPS, type NavGroup } from '@/lib/nav';
 import { useWorldStore } from '@/lib/world/store';
-import { IconArrowUpRight } from '@/components/ui/icons';
 import { Menu } from './Menu';
 import styles from './Hud.module.css';
 
-function Group({ group, cta }: { group: NavGroup; cta?: boolean }) {
+function Group({ group }: { group: NavGroup }) {
   return (
     <div className={styles.group}>
-      <Link href={group.href} className={cta ? styles.visit : styles.navLink}>
+      <Link href={group.href} className={styles.navLink}>
         {group.label}
-        {cta && (
-          <span className={styles.visitIcon}>
-            <IconArrowUpRight size={15} />
-          </span>
-        )}
       </Link>
       <div className={`${styles.panel} glass-on-dark`}>
         {group.items.map((item) =>
@@ -39,7 +33,11 @@ function Group({ group, cta }: { group: NavGroup; cta?: boolean }) {
   );
 }
 
-/** Discover | Watch | ONEFORGE | Give | Visit | Next Steps — fixed across every page. */
+/**
+ * Discover | Watch — fixed across every page; a quiet header, with no CTA pills. "Give" and
+ * "Next Steps" live in the menu and footer (lib/nav.ts's NAV_MORE); "Visit" is carried by the
+ * hero's own "Plan your visit" button on the home page, and by Discover/the menu elsewhere.
+ */
 export function Hud() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -47,8 +45,7 @@ export function Hud() {
   // bits appear after hydration instead of risking a server/client mismatch.
   const home = useMounted() && pathname === '/';
   const goTo = useWorldStore((s) => s.goTo);
-  const [discover, watch, visit] = NAV_GROUPS;
-  const give = NAV_MORE.find((item) => item.label === 'Give')!;
+  const [discover, watch] = NAV_GROUPS;
 
   return (
     <>
@@ -79,21 +76,7 @@ export function Hud() {
           <Image src="/brand/oneforge-logo.png" alt="ONEFORGE" width={170} height={136} className={styles.logoImg} priority />
         </Link>
 
-        <div className={styles.right}>
-          <Link href={give.href} className={`${styles.visit} ${styles.extraCta}`} data-cursor="Go">
-            Give
-            <span className={styles.visitIcon}>
-              <IconArrowUpRight size={15} />
-            </span>
-          </Link>
-          <Group group={visit} cta />
-          <Link href="/welcome" className={`${styles.visit} ${styles.extraCta}`} data-cursor="Go">
-            Next Steps
-            <span className={styles.visitIcon}>
-              <IconArrowUpRight size={15} />
-            </span>
-          </Link>
-        </div>
+        <div className={styles.right} aria-hidden="true" />
 
         {home && <span className={styles.progress} aria-hidden="true" />}
       </header>

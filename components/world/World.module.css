@@ -1297,13 +1297,33 @@
   align-items: flex-start;
 }
 
-.heroMeta {
+.heroMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
   margin: 0 0 clamp(8px, 1.6vh, 18px);
+}
+
+.heroMeta {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: clamp(13px, 1.25vw, 18px);
   font-weight: 500;
   letter-spacing: 0.12em;
   color: var(--of-teal);
+}
+
+/* "Get Directions" beside the service time: a small text link, not a button — the big
+   outlined pill version of it still exists further down the page (Begin's .directions). */
+.metaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.1vw, 15px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .heroHead {
@@ -1321,6 +1341,12 @@
   top: 0.18em;
   margin-left: 0.04em;
   letter-spacing: 0;
+}
+
+/* Each line of the (post-launch) headline is its own block, so "nowrap" above only keeps
+   a single line from breaking mid-phrase — it doesn't stop the second line from starting. */
+.heroLine {
+  display: block;
 }
 
 .heroSub {
@@ -1368,30 +1394,48 @@
 }
 
 /* ======================================================================
-   Hero, centred: the date, the first Sunday, the countdown and the way in sit in
-   the middle of the screen; the Listen card keeps the lower-right corner.
+   Hero, split: text and calls to action on the left; a community photo on
+   the right. The Listen card keeps the lower-right corner, above the photo.
+   Below 1080px there isn't room for a photo beside full-size text, so it
+   drops and the hero returns to a single left-aligned column.
    ====================================================================== */
 .arrive {
   justify-content: center;
-  padding-bottom: var(--top-pad, 118px);
+  /* .chapter's own default bottom padding (not the 118px top value): that override
+     reserved a large, unused bottom margin, pushing the centred row up and leaving
+     a visibly bigger gap below it than above (the header eats into the top gap,
+     nothing eats into the bottom one), reading as "too high". */
+  padding-bottom: clamp(18px, 3.5vh, 44px);
 }
 
+/* Flex, not grid: a 50/50 grid left a dead gap in the middle, since the text never
+   actually fills a 50% column — its own natural width is well short of that. The two
+   margins (not space-between, which maximised the gap to reach the edges) are what
+   actually give the text and the photo their own breathing room against the chapter's
+   shared --gutter; "centre" lines the (shorter) text block up on the (taller) photo's
+   own vertical middle, rather than pinning it to the top of a row whose height is
+   really set by the photo. */
 .heroCentre {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 32px);
   width: 100%;
 }
 
 .heroMain {
-  flex: none;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  align-items: center;
-  text-align: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: clamp(8px, 2vw, 32px);
 }
 
 .heroHead {
   margin: 0;
-  font-size: clamp(50px, min(10.5vw, 16.5vh), 180px);
+  /* ch, not px: scales with the clamp'd font-size so the longer line always has
+     room for "Find faith. Find community." on one line, at any viewport width. */
+  max-width: 30ch;
+  font-size: clamp(34px, 4.6vw, 80px);
+  line-height: 1.05;
+  white-space: normal;
 }
 
 .heroHead sup {
@@ -1399,7 +1443,6 @@
 }
 
 .heroCount .countdown {
-  justify-content: center;
   gap: clamp(10px, 1.2vw, 18px);
   margin-bottom: 0;
 }
@@ -1420,15 +1463,47 @@
   font-size: 12px;
 }
 
-.heroMain .ctaRow {
-  justify-content: center;
+.heroPhoto {
+  position: relative;
+  flex: 0 0 auto;
+  margin-right: clamp(16px, 3vw, 56px);
+  /* Sized off the viewport height, not off the text block: a fixed-aspect card
+     derived from the text's own (short, content-driven) height reads as a stray
+     thumbnail on a tall or wide screen. This keeps it a consistently substantial
+     presence next to the text at any viewport size. */
+  width: min(38vw, calc(52vh * 4 / 5));
+  max-height: 52vh;
+  min-height: 320px;
+  aspect-ratio: 4 / 5;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 1.5px solid rgba(232, 248, 245, 0.22);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.45);
+}
+
+.heroPhoto img {
+  object-fit: cover;
 }
 
 .heroCorner {
   position: absolute;
-  right: var(--gutter);
+  /* Matches .heroPhoto's own margin-right, so the card's edge lines up with the
+     photo's instead of overhanging past it. */
+  right: calc(var(--gutter) + clamp(16px, 3vw, 56px));
   bottom: clamp(22px, 4.5vh, 48px);
-  width: min(400px, 28vw);
+  width: min(300px, 19vw);
+  z-index: 3;
+}
+
+@media (max-width: 1080px) {
+  .heroPhoto {
+    display: none;
+  }
+  .heroCorner {
+    /* No photo to align with here: back to the plain gutter. */
+    right: var(--gutter);
+    width: min(400px, 28vw);
+  }
 }
 
 @media (max-width: 860px) {
@@ -1439,7 +1514,7 @@
 
 @media (max-width: 700px) {
   .heroHead {
-    font-size: clamp(44px, 15vw, 92px);
+    font-size: clamp(30px, 8.6vw, 52px);
   }
   .heroCount .countdown {
     gap: 8px;
@@ -1457,6 +1532,7 @@
   }
   .heroMain .ctaRow {
     flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
   }
   .heroCorner {
@@ -1496,13 +1572,6 @@
 .heroMain .glass-on-dark,
 .heroMain .pill {
   text-shadow: none;
-}
-
-@media (max-width: 700px) {
-  .heroMain .ctaRow .link {
-    font-size: 15px;
-    white-space: nowrap;
-  }
 }
 
 @media (max-aspect-ratio: 1/1) {
