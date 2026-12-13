@@ -20,6 +20,7 @@ function quietUntil(): number {
 /** Floating "Join our community" WhatsApp button: every page, appears after 10 s, closable for 3 days. */
 export function WhatsAppWidget() {
   const [shown, setShown] = useState(false);
+  const [nearFooter, setNearFooter] = useState(false);
 
   useEffect(() => {
     if (Date.now() < quietUntil()) return;
@@ -28,6 +29,16 @@ export function WhatsAppWidget() {
       window.clearTimeout(id);
       setShown(false);
     };
+  }, []);
+
+  // Fixed position means it never scrolls away on its own: step aside once the
+  // footer's own copyright/links row is close, so it stops sitting on top of it.
+  useEffect(() => {
+    const bar = document.getElementById('footer-bar');
+    if (!bar) return;
+    const observer = new IntersectionObserver(([entry]) => setNearFooter(entry.isIntersecting), { rootMargin: '0px 0px 120px 0px' });
+    observer.observe(bar);
+    return () => observer.disconnect();
   }, []);
 
   if (!shown) return null;
@@ -42,7 +53,7 @@ export function WhatsAppWidget() {
   };
 
   return (
-    <aside className={styles.widget} aria-label="WhatsApp community">
+    <aside className={`${styles.widget} ${nearFooter ? styles.nearFooter : ''}`} aria-label="WhatsApp community">
       <div className={styles.callout}>
         <a className={styles.calloutLink} href={WHATSAPP_COMMUNITY_URL} target="_blank" rel="noopener noreferrer" data-cursor="Join">
           Join our community

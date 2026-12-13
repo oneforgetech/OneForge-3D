@@ -117,18 +117,27 @@ export function Arrive() {
       <h1 className="visually-hidden">ONEFORGE Church · Ogudu, Lagos</h1>
       <div className={`${styles.layer} ${styles.heroCentre}`} style={vars({ '--depth': 10 })}>
         <div className={styles.heroMain}>
-          <p className={`${styles.heroMeta} ${styles.rise}`}>
-            {launchCopy('9:00 AM · OGUDU, LAGOS', 'SUNDAYS · 9:00 AM · OGUDU, LAGOS')}
-          </p>
+          <div className={`${styles.heroMetaRow} ${styles.rise}`}>
+            <p className={styles.heroMeta}>
+              {launchCopy('9:00 AM · OGUDU, LAGOS', 'SUNDAYS · 9:00 AM · OGUDU, LAGOS')}
+            </p>
+            <a className={`${styles.link} ${styles.metaLink}`} href={CHURCH_MAPS_URL} target="_blank" rel="noopener noreferrer" data-cursor="Map">
+              <IconMapPin size={14} />
+              Get Directions
+            </a>
+          </div>
           <h2 className={`${styles.heroHead} ${styles.rise} ${styles.titleRise} display-heading`}>
             {launchCopy<React.ReactNode>(
               <>
                 November 1<sup>st</sup>
               </>,
-              'Sundays at 9',
+              <>
+                <span className={styles.heroLine}>Come as you are.</span>
+                <span className={styles.heroLine}>Find faith. Find community.</span>
+              </>,
             )}
           </h2>
-          <p className={`${styles.heroSub} ${styles.rise}`}>{launchCopy('Our first Sunday together.', 'Come as you are.')}</p>
+          {launchCopy<React.ReactNode>(<p className={`${styles.heroSub} ${styles.rise}`}>Our first Sunday together.</p>, null)}
           <div className={`${styles.heroInvite} ${styles.rise}`}>
             <InvitationVideo />
           </div>
@@ -137,14 +146,16 @@ export function Arrive() {
           </div>
           <div className={`${styles.ctaRow} ${styles.rise}`}>
             <Pill href={cta.href}>{cta.label}</Pill>
-            <a className={styles.directions} href={CHURCH_MAPS_URL} target="_blank" rel="noopener noreferrer" data-cursor="Map">
-              <IconMapPin size={18} />
-              Get Directions
-            </a>
-            <Link href="/visit" className={styles.link}>
-              Everything to know before you come →
-            </Link>
           </div>
+        </div>
+        <div className={`${styles.heroPhoto} ${styles.rise}`}>
+          <Image
+            src="/images/risen/embrace.jpg"
+            alt="People from the ONEFORGE community smiling and talking together"
+            fill
+            sizes="(min-width: 860px) 42vw, 0px"
+            priority
+          />
         </div>
       </div>
       <div className={`${styles.layer} ${styles.heroCorner} ${styles.rise}`} style={vars({ '--depth': 10 })}>
